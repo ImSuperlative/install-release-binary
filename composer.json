@@ -1,0 +1,46 @@
+{
+    "name": "imsuperlative/install-release-binary",
+    "description": "Download and manage GitHub release binaries",
+    "type": "library",
+    "license": "MIT",
+    "version": "0.1.0",
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^12.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.27",
+        "orchestra/testbench": "^10.0",
+        "pestphp/pest": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ImSuperlative\\ReleaseBinary\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ImSuperlative\\ReleaseBinary\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "phpstan": "vendor/bin/phpstan --configuration=phpstan.neon.dist",
+        "rector": "vendor/bin/rector process --dry-run"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "ImSuperlative\\ReleaseBinary\\ReleaseBinaryServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
