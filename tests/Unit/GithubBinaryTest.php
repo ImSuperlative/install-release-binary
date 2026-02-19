@@ -6,29 +6,36 @@ use ImSuperlative\ReleaseBinary\Platform;
 
 covers(GithubBinary::class);
 
-function fakePlatform(string $os = 'Linux', string $arch = 'x86_64'): Platform
-{
-    $platform = Mockery::mock(Platform::class)->makePartial();
-    $platform->shouldReceive('rawOs')->andReturn($os);
-    $platform->shouldReceive('rawArch')->andReturn($arch);
-
-    return $platform;
-}
-
-it('builds filename with platform suffix', function () {
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform());
-
-    expect($binary)->filename()->toBeString()->toBe('my-tool-linux-amd64');
+beforeEach(function () {
+    $this->platform = mock(Platform::class)->makePartial();
+    $this->platform->shouldReceive('rawOs')->andReturn('Linux');
+    $this->platform->shouldReceive('rawArch')->andReturn('x86_64');
 });
 
-it('builds filename for darwin arm64', function () {
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform('Darwin', 'arm64'));
+it('builds source filename with platform suffix', function () {
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
 
-    expect($binary)->filename()->toBeString()->toBe('my-tool-darwin-arm64');
+    expect($binary)->sourceFilename()->toBeString()->toBe('my-tool-linux-amd64');
+});
+
+it('builds source filename for darwin arm64', function () {
+    $platform = mock(Platform::class)->makePartial();
+    $platform->shouldReceive('rawOs')->andReturn('Darwin');
+    $platform->shouldReceive('rawArch')->andReturn('arm64');
+
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $platform);
+
+    expect($binary)->sourceFilename()->toBeString()->toBe('my-tool-darwin-arm64');
+});
+
+it('builds target filename without platform suffix', function () {
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
+
+    expect($binary)->targetFilename()->toBeString()->toBe('my-tool');
 });
 
 it('builds github release url', function () {
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform());
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
 
     expect($binary)->url()->toBeString()->toBe('https://github.com/owner/repo/releases/download/v1.0.0/my-tool-linux-amd64');
 });
@@ -40,7 +47,7 @@ it('downloads binary to destination', function () {
 
     $tmpFile = tempnam(sys_get_temp_dir(), 'test');
 
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform());
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
     $binary->download($tmpFile);
 
     expect(file_get_contents($tmpFile))->toBeString()->toBe('binary-content');
@@ -57,7 +64,7 @@ it('passes verification when checksum matches', function () {
         'github.com/*' => Http::response("$hash  my-tool-linux-amd64"),
     ]);
 
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform());
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
     $binary->verify($tmpFile);
 
     expect(file_exists($tmpFile))->toBeTrue();
@@ -73,7 +80,7 @@ it('throws and deletes file on checksum mismatch', function () {
         'github.com/*' => Http::response('badhash  my-tool-linux-amd64'),
     ]);
 
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform());
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
     $binary->verify($tmpFile);
 })->throws(RuntimeException::class, 'Checksum mismatch');
 
@@ -85,7 +92,7 @@ it('skips verification when checksum fetch fails', function () {
         'github.com/*' => Http::response('', 404),
     ]);
 
-    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', fakePlatform());
+    $binary = new GithubBinary('owner/repo', 'v1.0.0', 'my-tool', $this->platform);
     $binary->verify($tmpFile);
 
     expect(file_exists($tmpFile))->toBeTrue();

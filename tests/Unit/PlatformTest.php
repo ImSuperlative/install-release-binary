@@ -13,7 +13,7 @@ it('detects current platform without error', function () {
 });
 
 it('builds suffix from os and arch', function () {
-    $platform = Mockery::mock(Platform::class)->makePartial();
+    $platform = mock(Platform::class)->makePartial();
     $platform->shouldReceive('rawOs')->andReturn('Linux');
     $platform->shouldReceive('rawArch')->andReturn('x86_64');
 
@@ -21,7 +21,7 @@ it('builds suffix from os and arch', function () {
 });
 
 it('returns null for unsupported os', function () {
-    $platform = Mockery::mock(Platform::class)->makePartial();
+    $platform = mock(Platform::class)->makePartial();
     $platform->shouldReceive('rawOs')->andReturn('Windows');
 
     expect($platform)->os()?->toBeNull()
@@ -29,7 +29,7 @@ it('returns null for unsupported os', function () {
 });
 
 it('throws on detect when unsupported', function () {
-    $platform = Mockery::mock(Platform::class)->makePartial();
+    $platform = mock(Platform::class)->makePartial();
     $platform->shouldReceive('rawOs')->andReturn('Windows');
     $platform->shouldReceive('rawArch')->andReturn('x86_64');
 

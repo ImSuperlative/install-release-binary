@@ -14,9 +14,14 @@ class GithubBinary implements BinarySource
         protected Platform $platform = new Platform,
     ) {}
 
-    public function filename(): string
+    public function sourceFilename(): string
     {
         return sprintf('%s-%s', $this->binaryName, $this->platform->suffix());
+    }
+
+    public function targetFilename(): string
+    {
+        return $this->binaryName;
     }
 
     public function url(): string
@@ -25,7 +30,7 @@ class GithubBinary implements BinarySource
             'https://github.com/%s/releases/download/%s/%s',
             $this->repo,
             $this->version,
-            $this->filename(),
+            $this->sourceFilename(),
         );
     }
 

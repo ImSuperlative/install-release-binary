@@ -4,7 +4,9 @@ namespace ImSuperlative\ReleaseBinary;
 
 interface BinarySource
 {
-    public function filename(): string;
+    public function sourceFilename(): string;
+
+    public function targetFilename(): string;
 
     public function download(string $destination): void;
 

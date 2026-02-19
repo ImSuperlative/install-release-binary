@@ -9,8 +9,9 @@ use ImSuperlative\ReleaseBinary\WithBinaryInstall;
 covers(WithBinaryInstall::class);
 
 beforeEach(function () {
-    $this->source = Mockery::mock(BinarySource::class);
-    $this->source->shouldReceive('filename')->andReturn('test-binary-linux-amd64');
+    $this->source = mock(BinarySource::class);
+    $this->source->shouldReceive('sourceFilename')->andReturn('test-binary-linux-amd64');
+    $this->source->shouldReceive('targetFilename')->andReturn('test-binary');
     $this->source->shouldReceive('download')->andReturnUsing(function (string $destination) {
         file_put_contents($destination, 'binary-content');
     })->byDefault();
@@ -23,7 +24,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    $path = storage_path('app/test-binary-linux-amd64');
+    $path = storage_path('app/test-binary');
 
     if (file_exists($path)) {
         unlink($path);

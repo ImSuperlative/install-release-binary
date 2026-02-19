@@ -8,11 +8,17 @@ class LocalBinary implements BinarySource
 {
     public function __construct(
         protected string $path,
+        protected string $name = 'local-binary',
     ) {}
 
-    public function filename(): string
+    public function sourceFilename(): string
     {
         return basename($this->path);
+    }
+
+    public function targetFilename(): string
+    {
+        return $this->name;
     }
 
     public function download(string $destination): void

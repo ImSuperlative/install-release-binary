@@ -18,7 +18,7 @@ class Ffmpeg extends ReleaseBinary {}
 
 ```php
 // AppServiceProvider
-$this->app->bind(Ffmpeg::class, fn () => new ReleaseBinary(
+$this->app->bind(Ffmpeg::class, fn () => new Ffmpeg(
     new GithubBinary('btbn/ffmpeg-builds', 'v7.1', 'ffmpeg'),
 ));
 ```
@@ -27,7 +27,7 @@ Then use it anywhere. `ensureExists()` downloads and installs the binary if it's
 
 ```php
 app(Ffmpeg::class)->ensureExists();
-app(Ffmpeg::class)->path(); // storage/app/ffmpeg-linux-amd64
+app(Ffmpeg::class)->path(); // storage/app/ffmpeg
 ```
 
 ## Artisan Command

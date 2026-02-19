@@ -56,7 +56,7 @@ class ReleaseBinary
         throw_unless(
             $this->exists(),
             RuntimeException::class,
-            sprintf('%s binary not found at %s.', $this->source->filename(), $this->path()),
+            sprintf('%s binary not found at %s.', $this->source->targetFilename(), $this->path()),
         );
     }
 
@@ -78,7 +78,7 @@ class ReleaseBinary
 
     public function path(): string
     {
-        return $this->basePath().'/'.$this->source->filename();
+        return $this->basePath().'/'.$this->source->targetFilename();
     }
 
     protected function basePath(): string

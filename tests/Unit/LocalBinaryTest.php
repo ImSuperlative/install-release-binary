@@ -11,11 +11,18 @@ beforeEach(function () {
 afterEach(function () {
     @unlink($this->sourceFile);
 
-    $path = storage_path('app/'.basename($this->sourceFile));
+    $path = storage_path('app/local-binary');
 
     if (file_exists($path)) {
         unlink($path);
     }
+});
+
+it('stores binary using target filename', function () {
+    $source = new LocalBinary($this->sourceFile);
+    $binary = new ReleaseBinary($source);
+
+    expect($binary)->path()->toEndWith('/local-binary');
 });
 
 it('installs a local binary', function () {
@@ -55,7 +62,7 @@ it('force reinstalls local binary', function () {
 });
 
 it('deletes binary when verification fails', function () {
-    $source = Mockery::mock(LocalBinary::class, [$this->sourceFile])->makePartial();
+    $source = mock(LocalBinary::class, [$this->sourceFile])->makePartial();
     $source->shouldReceive('verify')->andThrow(
         new RuntimeException('Verification failed')
     );
