@@ -61,6 +61,13 @@ it('force reinstalls local binary', function () {
     expect(file_get_contents($binary->path()))->toBeString()->toBe('updated-content');
 });
 
+it('uses storagePath from source when defined', function () {
+    $source = new LocalBinary($this->sourceFile, storagePath: '/custom/bin');
+    $binary = new ReleaseBinary($source);
+
+    expect($binary)->path()->toBe('/custom/bin/local-binary');
+});
+
 it('deletes binary when verification fails', function () {
     $source = mock(LocalBinary::class, [$this->sourceFile])->makePartial();
     $source->shouldReceive('verify')->andThrow(

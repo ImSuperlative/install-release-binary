@@ -83,7 +83,9 @@ class ReleaseBinary
 
     protected function basePath(): string
     {
-        return config('release-binary.bin_path') ?? storage_path('app');
+        $sourcePath = method_exists($this->source, 'storagePath') ? $this->source->storagePath() : null;
+
+        return $sourcePath ?? config('release-binary.bin_path') ?? storage_path('app');
     }
 
     protected function shouldForce(): bool

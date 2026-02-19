@@ -9,7 +9,13 @@ class LocalBinary implements BinarySource
     public function __construct(
         protected string $path,
         protected string $name = 'local-binary',
+        protected ?string $storagePath = null,
     ) {}
+
+    public function storagePath(): ?string
+    {
+        return $this->storagePath;
+    }
 
     public function sourceFilename(): string
     {

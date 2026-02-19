@@ -110,6 +110,14 @@ it('disables force with withoutForce', function () {
     expect(file_get_contents($binary->path()))->toBeString()->toBe('binary-content');
 });
 
+it('falls back to config when source has no storagePath', function () {
+    config()?->set('release-binary.bin_path', '/configured/path');
+
+    $binary = new ReleaseBinary($this->source);
+
+    expect($binary)->path()->toBe('/configured/path/test-binary');
+});
+
 it('installs via ensureExists when missing', function () {
     $binary = new ReleaseBinary($this->source);
     $binary->ensureExists();
